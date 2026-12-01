@@ -14,7 +14,7 @@ from api.preprocessing import preprocess_image
 app = FastAPI(title="Bird Classifier API")
 security = HTTPBasic()
 
-# Глобальные переменные (модель грузится 1 раз при старте)
+
 model = None
 classes = []
 MODEL_READY = False
@@ -23,14 +23,13 @@ MODEL_READY = False
 def load_model():
     global model, classes, MODEL_READY
     try:
-        # Загружаем классы
+        #  классы
         with open(CLASSES_PATH, "r") as f:
             classes = json.load(f)
         
         # Создаем архитектуру и грузим веса
         model = models.resnet18(weights=None)
         model.fc = torch.nn.Linear(512, len(classes))
-        # map_location="cpu" важен, если ты обучал на GPU в Colab, а запускаешь на компе
         model.load_state_dict(torch.load(MODEL_PATH, map_location="cpu"))
         model.eval()
         MODEL_READY = True
@@ -80,7 +79,7 @@ async def predict(file: UploadFile = File(...), credentials: HTTPBasicCredential
             outputs = model(tensor)
             probabilities = torch.nn.functional.softmax(outputs[0], dim=0)
             
-            # Получаем top-3
+            #  top-3
             top3_prob, top3_idx = torch.topk(probabilities, 3)
             
             result = []
@@ -90,7 +89,7 @@ async def predict(file: UploadFile = File(...), credentials: HTTPBasicCredential
                 
         return {"prediction": result[0]["class"], "confidence": result[0]["confidence"], "top_k": result}
     except Exception as e:
-        # ВЫВОДИМ ОШИБКУ В ТЕРМИНАЛ, ЧТОБЫ ПОНЯТЬ, ЧТО СЛОМАЛОСЬ
+
         print("\n" + "="*50)
         print("ОШИБКА ПРИ ИНФЕРЕНСЕ (PREDICT):")
         traceback.print_exc()

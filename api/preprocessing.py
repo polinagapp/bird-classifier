@@ -10,7 +10,7 @@ transform = transforms.Compose([
 
 def preprocess_image(image: Image.Image) -> torch.Tensor:
     # RGB
-    # на случай если она черно-белая или с прозрачностью
+
     image = image.convert("RGB")
     tensor = transform(image)
     return tensor.unsqueeze(0) # размерность батча (1, 3, 224, 224)
